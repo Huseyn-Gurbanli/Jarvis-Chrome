@@ -14,6 +14,18 @@ function chatTitle() {
   return (document.title || "").replace(/\s*[-–|]\s*Claude\s*$/i, "")
     .replace(/^[^\p{L}\p{N}]+/u, "").trim() || "a chat";
 }
+function lastReplyTail() {
+  const sels = ['[data-testid="assistant-message"]', '.font-claude-response', '.font-claude-message', '[data-is-streaming]'];
+  for (const s of sels) {
+    const n = document.querySelectorAll(s);
+    if (n.length) {
+      const txt = (n[n.length - 1].innerText || "").trim();
+      if (txt) return txt.slice(-1500);
+    }
+  }
+  const m = document.querySelector("main");
+  return m ? (m.innerText || "").trim().slice(-1500) : "";
+}
 function send(msg) { try { chrome.runtime.sendMessage(msg); } catch (e) {} }
 
 setInterval(() => {
@@ -27,7 +39,7 @@ setInterval(() => {
       const long = (goneSince - startedAt) >= MIN_STREAM_MS;
       streaming = false; goneSince = 0;
       const looking = document.hasFocus() && !document.hidden;
-      if (long && !(SKIP_IF_LOOKING && looking)) send({ type: "jarvis", title: chatTitle() });
+      if (long && !(SKIP_IF_LOOKING && looking)) send({ type: "jarvis", title: chatTitle(), tail: lastReplyTail() });
     }
   }
 }, 700);

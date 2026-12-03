@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Jarvis for Claude",
-  "version": "3.0",
+  "version": "4.0",
   "description": "Speaks when a Claude chat finishes, listens for your voice reply, and answers that chat.",
   "permissions": [
     "tts",

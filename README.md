@@ -1,49 +1,47 @@
 # Jarvis for Claude
 
-Spoken alerts and voice replies for Claude, so you stop checking chats.
+Spoken alerts and voice answers for your claude.ai chats, so you stop checking tabs.
 
-- `extension/`: Chrome extension for claude.ai tabs. Speaks when a chat finishes, listens for your answer, replies in that chat.
+- `extension/`: Chrome extension. Announces what each finished chat is asking, and types your spoken answer into that chat.
 - `claude-code/`: spoken alerts for Claude Code terminal sessions (macOS hooks).
-- `tests/`: unit tests for the voice command parser (`node tests/commands.test.js`, `node tests/audio.test.js`).
+- `tests/`: `node tests/commands.test.js`, `node tests/audio.test.js`, `node tests/background.test.js`.
 
-Voice out: your Mac's voices (Daniel by default), free and local. Voice in: Groq Whisper (`whisper-large-v3-turbo`). The extension detects speech locally and uploads only the spoken phrases to Groq, never continuous audio. Your Groq API key is stored in your browser only (`chrome.storage.local`). It is never in this repo, so don't commit it.
+## How it works
+1. A chat finishes. The extension reads the end of Claude's last reply.
+2. Groq (`llama-3.1-8b-instant`) turns it into one spoken line. Example: "Landing page SEO update. It's asking what to do first: set up auto-deploy, start directory listings, or both. Say one, two or three."
+3. Jarvis says it out loud (Groq Orpheus voice, `canopylabs/orpheus-v1-english`; falls back to the system voice).
+4. You answer in your own words: "3", "both, auto-deploy first", "yes". The extension types it into that chat and sends it. Chats are asked in the order they finished, and Jarvis says which one is next.
 
-## Install the extension
-1. Open `chrome://extensions`, turn on Developer mode.
-2. Load unpacked, choose the `extension/` folder.
-3. Click the Jarvis toolbar icon. A small listener window opens. Allow the microphone. Paste your Groq API key (from console.groq.com/keys, it looks like `gsk_xxxxxxxxxxxxxxxxxxxxxxxx`, this is a placeholder) and press Save. Keep the window open (minimised is fine).
-4. Reload your open claude.ai tabs.
+Voice control words: "skip" / "later" (dismiss), "repeat", "status".
 
-## Voice commands
-Jarvis announces "Mr. Huseyn, Landing page SEO is done. Proceed?" Then say:
+Safety: speech is typed only into a chat that just finished and is waiting (3 minute window). A chat where you've started typing a draft is never touched. Very long speech and Whisper noise like "thank you" are ignored. You are not asked to confirm each answer, so keep the window open only when you want Jarvis active.
 
-| You say | What happens |
-|---|---|
-| "yes" / "proceed" / "go ahead" | types "Yes, proceed." into that chat and sends |
-| "2" / "option two" | types the number (for numbered options) |
-| "no" / "skip" | dismisses it, types nothing |
-| "status" | tells you how many chats are waiting |
-| "Jarvis, say run the tests" | types that text (needs the word "Jarvis") |
+## Privacy
+Speech detection runs locally. Only spoken phrases are uploaded to Groq for transcription, and the end of each finished reply is sent to Groq to be summarised. Your Groq API key is stored in your browser only (`chrome.storage.local`). It is never in this repo. Don't commit it. A key looks like `gsk_xxxxxxxxxxxxxxxxxxxxxxxx` (placeholder).
 
-Safety rules: nothing is typed unless a chat just finished and is waiting, free text needs the wake word, and a chat with your unsent draft is never touched. Answers apply to the oldest waiting chat first. A pending question expires after 2 minutes.
+## Install
+1. `chrome://extensions` → Developer mode → Load unpacked → choose `extension/`.
+2. A small Jarvis window opens (it reopens when Chrome starts). Allow the microphone.
+3. Paste your Groq key (console.groq.com/keys) and press Save.
+4. Reload your open claude.ai tabs. Leave the Jarvis window open (minimised is fine).
 
-## Test it (5 minutes)
-1. **Voice:** in the listener window press **Test voice**. You should hear "Jarvis is online."
-2. **Fake alert:** press **Test alert**. Jarvis says "Test chat is done. Proceed?" Say "yes". The log should show `TEST: would send "Yes, proceed."` and Jarvis confirms. Nothing is typed anywhere. Try "2", "no" and "status" too.
-3. **Real alert:** open a claude.ai chat, send a prompt that takes a few seconds, then switch to another tab or app (Jarvis stays silent for the tab you are looking at). When Claude finishes you hear the announcement.
-4. **Real reply:** say "yes". Jarvis types "Yes, proceed." into that chat and sends it.
+If it asks "Click once to turn on sound and mic", click it. Chrome blocks sound until you click something once.
 
-If something fails:
-- No sound: `chrome://extensions` → Jarvis → "service worker" → Console. Run `chrome.tts.speak("test")`. Check macOS sound output.
-- Daniel voice missing: System Settings → Accessibility → Spoken Content → System Voice → Manage Voices. Without it Jarvis falls back to the default voice.
-- Never announces: claude.ai may have changed its Stop button. Edit `isStreaming()` in `extension/content.js`.
-- Announces but does not type: claude.ai may have changed its input box or Send button. Edit `findComposer()` or the send selector in `typeIntoComposer()`.
-- Listener hears nothing: check the mic permission, keep the window open, and watch the log. "heard: ..." lines mean it works. If speech is missed, lower `minThreshold` in `extension/audio.js`.
+## Test (3 minutes)
+1. Press **Test voice**. You should hear Jarvis speak.
+2. Press **Test chat**. Jarvis reads a sample question. Say "3", "both, auto-deploy first" or "skip". The log (open "Log") shows what would be typed. Nothing is typed anywhere.
+3. Real chat: send a prompt that takes a few seconds, switch to another tab. Jarvis announces the question. Answer by voice and watch it appear in the chat.
+
+## Troubleshooting
+- Robotic voice or `voice error` in the log: Groq's voice call failed and Jarvis used the system voice. The error text in the log says why (for example a model-access message).
+- Silent when a chat finishes: it only speaks for tabs you are not looking at. If still silent, claude.ai may have changed its Stop button (`isStreaming()` in `extension/content.js`).
+- Wrong or generic summary ("It's done."): the reply text wasn't found. Adjust `lastReplyTail()` in `extension/content.js`.
+- Announces but doesn't type: claude.ai may have changed its input box or Send button (`findComposer()`, `typeIntoComposer()`).
+- Misses your voice: lower `minThreshold` in `extension/audio.js`. "rate limit hit" means Groq's free limit, wait a minute.
 - "Groq key rejected": paste the key again and press Save.
-- "rate limit hit": Groq's free tier limits requests per minute. Wait a moment and retry.
 
 ## Claude Code (terminal) alerts
-Run `bash claude-code/jarvis-install.sh` on the Mac. It adds Stop and Notification hooks to `~/.claude/settings.json` (backup saved as `settings.json.bak`). Voice and name live in `~/.claude/jarvis/config`.
+`bash claude-code/jarvis-install.sh` on the Mac adds Stop and Notification hooks to `~/.claude/settings.json` (backup: `settings.json.bak`). Voice and name: `~/.claude/jarvis/config`.
 
-## Not verified yet
-Alert detection is confirmed working on claude.ai. Not yet verified live: typing the reply into the composer, and the Groq voice capture. The command parser, WAV encoder and speech segmenter are unit-tested.
+## Status
+Confirmed working live: alert detection. Not yet verified live: reading the reply text, the Groq voice, Groq transcription, and typing the answer into the chat box. Unit tests cover the parser, WAV encoder, speech segmenter, voice splitter and the announce/answer routing.

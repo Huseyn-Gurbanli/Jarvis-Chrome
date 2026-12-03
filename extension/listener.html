@@ -1,20 +1,32 @@
 <!doctype html>
 <meta charset="utf-8">
-<title>Jarvis listener</title>
+<title>Jarvis</title>
 <style>
-  body { font: 14px -apple-system, sans-serif; background: #111; color: #eee; margin: 0; padding: 14px; }
-  h1 { font-size: 16px; margin: 0 0 8px; }
-  #st { padding: 6px 10px; border-radius: 6px; background: #222; margin-bottom: 8px; }
-  input { width: 250px; padding: 7px; border-radius: 6px; border: 1px solid #333; background: #1b1b1b; color: #eee; margin-right: 6px; }
+  body { font: 14px -apple-system, sans-serif; background: #111; color: #eee; margin: 0; padding: 16px; }
+  h1 { font-size: 18px; margin: 0 0 10px; }
+  #st { padding: 12px; border-radius: 8px; background: #1d2433; margin-bottom: 12px; font-size: 15px; }
+  #st.bad { background: #3a1d1d; }
+  input, select { padding: 8px; border-radius: 6px; border: 1px solid #333; background: #1b1b1b; color: #eee; }
+  input { width: 240px; margin-right: 6px; }
   button { background: #2b6cff; color: #fff; border: 0; border-radius: 6px; padding: 8px 12px; margin: 0 6px 8px 0; cursor: pointer; }
-  #log { font: 12px ui-monospace, monospace; white-space: pre-wrap; height: 250px; overflow: auto; background: #181818; padding: 8px; border-radius: 6px; }
+  button.big { width: 100%; padding: 14px; font-size: 16px; margin-bottom: 12px; }
+  .row { margin-bottom: 10px; }
+  details { color: #888; font-size: 12px; }
+  #log { font: 12px ui-monospace, monospace; white-space: pre-wrap; height: 160px; overflow: auto; background: #181818; padding: 8px; border-radius: 6px; color: #ccc; }
 </style>
-<h1>Jarvis listener</h1>
+<h1>Jarvis</h1>
 <div id="st">starting…</div>
-<div><input id="key" type="password" placeholder="Groq API key (gsk_...)" autocomplete="off"><button id="save">Save</button></div>
-<button id="test">Test alert</button>
-<button id="voice">Test voice</button>
-<div id="log"></div>
-<p style="color:#888;font-size:12px">Keep this window open (minimised is fine). Say: "yes", "2", "no", "status", or "Jarvis, say run the tests". Only speech is sent to Groq. The key is stored in this browser only.</p>
+<button id="enable" class="big" style="display:none">Click once to turn on sound and mic</button>
+<div class="row" id="keyrow">
+  <input id="key" type="password" placeholder="Groq API key (gsk_...)" autocomplete="off">
+  <button id="save">Save</button>
+</div>
+<div class="row">
+  Voice <select id="voice"><option>austin</option><option>troy</option><option>hannah</option></select>
+  <button id="test">Test chat</button>
+  <button id="hello">Test voice</button>
+</div>
+<details><summary>Log</summary><div id="log"></div></details>
+<p style="color:#777;font-size:12px">Leave this window open (minimised is fine). When a chat finishes, Jarvis says what it asks. Answer in your own words: "1", "both", "yes", "skip", "repeat".</p>
 <script src="audio.js"></script>
 <script src="listener.js"></script>

@@ -70,4 +70,25 @@ function concat(frames) {
   return out;
 }
 
-if (typeof module !== "undefined") module.exports = { encodeWav, Segmenter };
+// Split text into short chunks (<= max chars) on sentence boundaries for TTS.
+function splitForTts(text, max = 180) {
+  const sentences = (text || "").match(/[^.!?]+[.!?]*\s*/g) || [text || ""];
+  const out = []; let cur = "";
+  for (const s of sentences) {
+    if (cur && (cur + s).length > max) { out.push(cur.trim()); cur = s; } else { cur += s; }
+  }
+  if (cur.trim()) out.push(cur.trim());
+  const final = [];
+  for (const c of out) {
+    if (c.length <= max + 20) { final.push(c); continue; }
+    let rest = c;
+    while (rest.length > max) {
+      let cut = rest.lastIndexOf(" ", max); if (cut < 40) cut = max;
+      final.push(rest.slice(0, cut).trim()); rest = rest.slice(cut).trim();
+    }
+    if (rest) final.push(rest);
+  }
+  return final.filter(Boolean);
+}
+
+if (typeof module !== "undefined") module.exports = { encodeWav, Segmenter, splitForTts };
