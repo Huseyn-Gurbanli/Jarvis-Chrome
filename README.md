@@ -11,7 +11,7 @@ Voice out: your Mac's voices (Daniel by default), free and local. Voice in: Groq
 ## Install the extension
 1. Open `chrome://extensions`, turn on Developer mode.
 2. Load unpacked, choose the `extension/` folder.
-3. Click the Jarvis toolbar icon. A small listener window opens. Allow the microphone. Paste your Groq API key (from console.groq.com/keys) and press Save. Keep the window open (minimised is fine).
+3. Click the Jarvis toolbar icon. A small listener window opens. Allow the microphone. Paste your Groq API key (from console.groq.com/keys, it looks like `gsk_xxxxxxxxxxxxxxxxxxxxxxxx`, this is a placeholder) and press Save. Keep the window open (minimised is fine).
 4. Reload your open claude.ai tabs.
 
 ## Voice commands
