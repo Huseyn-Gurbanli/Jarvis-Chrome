@@ -4,14 +4,14 @@ Spoken alerts and voice replies for Claude, so you stop checking chats.
 
 - `extension/`: Chrome extension for claude.ai tabs. Speaks when a chat finishes, listens for your answer, replies in that chat.
 - `claude-code/`: spoken alerts for Claude Code terminal sessions (macOS hooks).
-- `tests/`: unit tests for the voice command parser (`node tests/commands.test.js`).
+- `tests/`: unit tests for the voice command parser (`node tests/commands.test.js`, `node tests/audio.test.js`).
 
-Free: uses your Mac's voices (Daniel by default) and Chrome's built-in speech recognition. Chrome's recognizer sends audio to Google.
+Voice out: your Mac's voices (Daniel by default), free and local. Voice in: Groq Whisper (`whisper-large-v3-turbo`). The extension detects speech locally and uploads only the spoken phrases to Groq, never continuous audio. Your Groq API key is stored in your browser only (`chrome.storage.local`). It is never in this repo, so don't commit it.
 
 ## Install the extension
 1. Open `chrome://extensions`, turn on Developer mode.
 2. Load unpacked, choose the `extension/` folder.
-3. Click the Jarvis toolbar icon. A small listener window opens. Allow the microphone. Keep it open (minimised is fine).
+3. Click the Jarvis toolbar icon. A small listener window opens. Allow the microphone. Paste your Groq API key (from console.groq.com/keys) and press Save. Keep the window open (minimised is fine).
 4. Reload your open claude.ai tabs.
 
 ## Voice commands
@@ -38,10 +38,12 @@ If something fails:
 - Daniel voice missing: System Settings → Accessibility → Spoken Content → System Voice → Manage Voices. Without it Jarvis falls back to the default voice.
 - Never announces: claude.ai may have changed its Stop button. Edit `isStreaming()` in `extension/content.js`.
 - Announces but does not type: claude.ai may have changed its input box or Send button. Edit `findComposer()` or the send selector in `typeIntoComposer()`.
-- Listener hears nothing: check the mic permission, and keep the window open.
+- Listener hears nothing: check the mic permission, keep the window open, and watch the log. "heard: ..." lines mean it works. If speech is missed, lower `minThreshold` in `extension/audio.js`.
+- "Groq key rejected": paste the key again and press Save.
+- "rate limit hit": Groq's free tier limits requests per minute. Wait a moment and retry.
 
 ## Claude Code (terminal) alerts
 Run `bash claude-code/jarvis-install.sh` on the Mac. It adds Stop and Notification hooks to `~/.claude/settings.json` (backup saved as `settings.json.bak`). Voice and name live in `~/.claude/jarvis/config`.
 
 ## Not verified yet
-The web selectors (Stop button, composer, Send button) are written from how claude.ai is built, not tested against the live site. The command parser is unit-tested.
+Alert detection is confirmed working on claude.ai. Not yet verified live: typing the reply into the composer, and the Groq voice capture. The command parser, WAV encoder and speech segmenter are unit-tested.
