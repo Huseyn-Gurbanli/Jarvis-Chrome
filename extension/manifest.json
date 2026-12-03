@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "Jarvis for Claude",
+  "version": "2.0",
+  "description": "Speaks when a Claude chat finishes, listens for your voice reply, and answers that chat.",
+  "permissions": ["tts", "tabs"],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_title": "Open Jarvis listener" },
+  "content_scripts": [
+    { "matches": ["https://claude.ai/*"], "js": ["content.js"], "run_at": "document_idle" }
+  ]
+}
